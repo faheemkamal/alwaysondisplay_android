@@ -21,9 +21,9 @@ Long-press the tile to open the app. If you switch it on from the lock screen, t
 
 ## Installing
 
-Build the APK (see below), copy `app/build/outputs/apk/release/app-release.apk` to your phone and open it. The first time, Android asks you to allow installing apps from that source.
+On your phone, download the APK from the [latest release](https://github.com/faheemkamal/alwaysondisplay_android/releases/latest) and open it. The first time, Android asks you to allow installing apps from that source.
 
-The release build is signed with the debug key of the computer that built it, so it installs without any setup. An APK built on a different computer has a different signature: uninstall the old version before installing it.
+APKs are signed with the debug key of the computer that built them, so they install without any setup. If Android refuses to install an update over the version you have, the update was built on a different computer: uninstall the old version first.
 
 ## Building
 
