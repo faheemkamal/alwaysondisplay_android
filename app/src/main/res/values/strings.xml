@@ -15,6 +15,10 @@
     <string name="notification_text">It won\'t time out until you turn this off.</string>
     <string name="notification_turn_off">Turn off</string>
 
+    <string name="timeout_permission_title">Screen still turning off?</string>
+    <string name="timeout_permission_text">Some phones need the app to change the screen timeout. Tap Allow, then turn on “Allow modifying system settings”. Your own timeout is put back when you switch this off.</string>
+    <string name="timeout_permission_allow">Allow</string>
+
     <string name="tile_label">Keep screen on</string>
     <string name="tile_subtitle_on">On</string>
     <string name="tile_subtitle_off">Off</string>

@@ -24,9 +24,15 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Keeps the display on for as long as it runs, including after the user leaves the app.
  *
- * The usual window flag (FLAG_KEEP_SCREEN_ON) only works while the app is on screen, so this
- * foreground service holds a screen wake lock instead. Running in the foreground keeps the
- * process alive once the app is minimised, and stops Android from ignoring the wake lock.
+ * The usual window flag (FLAG_KEEP_SCREEN_ON) only works for the app on screen, so this
+ * foreground service uses two other ways, which between them work on every phone:
+ *
+ * - A screen wake lock. Enough on many phones, but some makers ignore it for apps in the
+ *   background.
+ * - Raising the phone's own screen timeout, and putting it back afterwards ([ScreenTimeout]).
+ *   That works everywhere, but needs the "Modify system settings" permission.
+ *
+ * Running in the foreground keeps the process alive once the app is minimised.
  */
 class KeepScreenOnService : Service() {
 
@@ -40,11 +46,11 @@ class KeepScreenOnService : Service() {
             when (intent.action) {
                 // The user turned the screen off. Let go, so that if the phone is woken by
                 // accident (in a pocket, say) the lock screen times out as it normally would.
-                Intent.ACTION_SCREEN_OFF -> releaseWakeLock()
+                Intent.ACTION_SCREEN_OFF -> letScreenSleep()
                 // The screen came back on: keep it on, unless the lock screen is showing.
-                Intent.ACTION_SCREEN_ON -> acquireWakeLockIfUnlocked()
+                Intent.ACTION_SCREEN_ON -> keepScreenOnIfUnlocked()
                 // The user unlocked the phone: keep the screen on again.
-                Intent.ACTION_USER_PRESENT -> acquireWakeLock()
+                Intent.ACTION_USER_PRESENT -> keepScreenOn()
             }
         }
     }
@@ -86,7 +92,9 @@ class KeepScreenOnService : Service() {
         }
         // If this was switched on from the lock screen (with the Quick Settings tile), the lock
         // screen still times out as usual; the screen is kept on once the phone is unlocked.
-        acquireWakeLockIfUnlocked()
+        // Starting again while running also picks up a "Modify system settings" permission
+        // granted in the meantime.
+        keepScreenOnIfUnlocked()
         runningState.value = true
         // If Android ever kills the app, don't restart in the background: the button shows "off".
         return START_NOT_STICKY
@@ -98,17 +106,27 @@ class KeepScreenOnService : Service() {
             unregisterReceiver(screenStateReceiver)
             receiverRegistered = false
         }
-        releaseWakeLock()
+        letScreenSleep()
         super.onDestroy()
+    }
+
+    private fun keepScreenOn() {
+        acquireWakeLock()
+        ScreenTimeout.raise(this)
+    }
+
+    private fun keepScreenOnIfUnlocked() {
+        if (!keyguardManager.isKeyguardLocked) keepScreenOn()
+    }
+
+    private fun letScreenSleep() {
+        releaseWakeLock()
+        ScreenTimeout.restore(this)
     }
 
     @SuppressLint("WakelockTimeout") // Held on purpose until the user switches the feature off.
     private fun acquireWakeLock() {
         if (!wakeLock.isHeld) wakeLock.acquire()
-    }
-
-    private fun acquireWakeLockIfUnlocked() {
-        if (!keyguardManager.isKeyguardLocked) acquireWakeLock()
     }
 
     private fun releaseWakeLock() {

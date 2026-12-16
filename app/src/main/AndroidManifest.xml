@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Show the "Screen is staying on" notification and its Turn off button (Android 13+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional, granted by the user in Settings ("Modify system settings"): raises the screen
+         timeout while the feature is on, for phones that ignore the wake lock. The user's own
+         timeout is put back when it's switched off. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
     <application
         android:allowBackup="false"

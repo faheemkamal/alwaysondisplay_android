@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,6 +58,8 @@ import io.github.faheemkamal.alwaysondisplay.R
 const val TOGGLE_TEST_TAG = "keep_screen_on_toggle"
 
 /**
+ * @param onAllowTimeoutChange opens the "Modify system settings" page, or null once the app may
+ *     change the screen timeout.
  * @param onAddTile shows Android's prompt to add the Quick Settings tile, or null where Android
  *     can't do that (before Android 13); a tip is shown instead.
  */
@@ -62,6 +67,7 @@ const val TOGGLE_TEST_TAG = "keep_screen_on_toggle"
 fun KeepScreenOnScreen(
     isOn: Boolean,
     onToggle: () -> Unit,
+    onAllowTimeoutChange: (() -> Unit)?,
     onAddTile: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -105,6 +111,10 @@ fun KeepScreenOnScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
+                if (onAllowTimeoutChange != null) {
+                    Spacer(Modifier.height(24.dp))
+                    TimeoutPermissionCard(onAllow = onAllowTimeoutChange)
+                }
                 Spacer(Modifier.height(32.dp))
                 if (onAddTile != null) {
                     TextButton(onClick = onAddTile) { Text(stringResource(R.string.add_tile)) }
@@ -115,6 +125,28 @@ fun KeepScreenOnScreen(
                         textAlign = TextAlign.Center,
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Asks for "Modify system settings", which some phones need before they keep the screen on. */
+@Composable
+private fun TimeoutPermissionCard(onAllow: () -> Unit) {
+    Card(modifier = Modifier.widthIn(max = 480.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.timeout_permission_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.timeout_permission_text),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onAllow, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.timeout_permission_allow))
             }
         }
     }
@@ -176,11 +208,15 @@ private fun PulsingGlow(color: Color, size: Dp) {
 @Preview(showBackground = true)
 @Composable
 private fun OffPreview() {
-    AlwaysOnDisplayTheme { KeepScreenOnScreen(isOn = false, onToggle = {}, onAddTile = {}) }
+    AlwaysOnDisplayTheme {
+        KeepScreenOnScreen(isOn = false, onToggle = {}, onAllowTimeoutChange = {}, onAddTile = {})
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun OnPreview() {
-    AlwaysOnDisplayTheme { KeepScreenOnScreen(isOn = true, onToggle = {}, onAddTile = {}) }
+    AlwaysOnDisplayTheme {
+        KeepScreenOnScreen(isOn = true, onToggle = {}, onAllowTimeoutChange = null, onAddTile = {})
+    }
 }

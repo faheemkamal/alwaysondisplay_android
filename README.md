@@ -8,6 +8,8 @@ A small Android app that keeps your screen on. Tap the big button and the displa
 2. Use your phone as normal. The screen stays on in every app.
 3. To stop, tap the button again or tap **Turn off** in the notification.
 
+If the screen still turns off on your phone, tap **Allow** under "Screen still turning off?" in the app and turn on **Allow modifying system settings**. The app then also raises your phone's screen timeout while it's on, and puts your own timeout back when you switch it off.
+
 The power button still turns the screen off. While the screen is off or showing the lock screen, the app lets it time out as usual, so a phone woken up in your pocket doesn't stay lit. As soon as you unlock, the screen is kept on again.
 
 ## Quick Settings tile
@@ -21,9 +23,9 @@ Long-press the tile to open the app. If you switch it on from the lock screen, t
 
 ## Installing
 
-On your phone, download the newest APK from the [`apk` branch](https://github.com/faheemkamal/alwaysondisplay_android/tree/apk) and open it. The first time, Android asks you to allow installing apps from that source.
+On your phone, download the APK from the [latest release](https://github.com/faheemkamal/alwaysondisplay_android/releases/latest) and open it. The first time, Android asks you to allow installing apps from that source. GitHub builds and publishes a new release after every change to `main`.
 
-APKs are signed with the debug key of the computer that built them, so they install without any setup. If Android refuses to install an update over the version you have, the update was built on a different computer: uninstall the old version first.
+If Android refuses to install an update over the version you have, the update was signed with a different key (GitHub signs each build with a new one unless the repository has a `SIGNING_KEY` secret): uninstall the old version first.
 
 ## Building
 
@@ -41,11 +43,17 @@ Or open the folder in Android Studio and press Run.
 
 ## How it works
 
-Android's usual way to keep the screen on, `FLAG_KEEP_SCREEN_ON`, only works while the app is on screen. To keep the display on after you leave the app, the button starts a foreground service ([`KeepScreenOnService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnService.kt)) that holds a screen wake lock. Android requires a foreground service to show a notification, and that notification doubles as the off switch. The Quick Settings tile ([`KeepScreenOnTileService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnTileService.kt)) starts and stops the same service.
+Android's usual way to keep the screen on, `FLAG_KEEP_SCREEN_ON`, only works while the app is on screen (the app uses it there too). To keep the display on after you leave the app, the button starts a foreground service ([`KeepScreenOnService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnService.kt)) that:
+
+- holds a screen wake lock, which is enough on many phones; and
+- if you've allowed it, raises the phone's own screen timeout and puts yours back when you switch off ([`ScreenTimeout`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/ScreenTimeout.kt)). This works on phones that ignore wake locks from apps in the background.
+
+Android requires a foreground service to show a notification, and that notification doubles as the off switch. The Quick Settings tile ([`KeepScreenOnTileService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnTileService.kt)) starts and stops the same service.
 
 | Permission | Why |
 | --- | --- |
 | `WAKE_LOCK` | Keep the screen on |
+| `WRITE_SETTINGS` ("Modify system settings", optional) | Raise the screen timeout while it's on, on phones that need it |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Keep running after you leave the app |
 | `POST_NOTIFICATIONS` | Show the notification with the Turn off button (Android 13+) |
 
@@ -53,4 +61,6 @@ Runs on Android 8.0 (API 26) and newer, and targets Android 17 (API 37). Written
 
 ## Troubleshooting
 
-Some phone makers (Xiaomi, Huawei, OnePlus, Oppo, Samsung and others) close background apps aggressively. If the screen stops staying on after a while, open **Settings > Apps > Always On Display > Battery** and choose **Unrestricted** (the wording varies between phones).
+- **The screen still turns off:** tap **Allow** in the app and turn on **Allow modifying system settings** (see [Using it](#using-it)).
+- **It stops after a while:** some phone makers (Xiaomi, Huawei, OnePlus, Oppo, Samsung and others) close background apps aggressively. Open **Settings > Apps > Always On Display > Battery** and choose **Unrestricted** (the wording varies between phones).
+- **The screen timeout stays long after the app was closed unexpectedly:** open the app once; it puts your own timeout back.
