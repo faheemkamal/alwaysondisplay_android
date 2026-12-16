@@ -1,0 +1,50 @@
+# Builds the APK and publishes it as a GitHub release after every change pushed to main.
+# The newest one is always at https://github.com/faheemkamal/alwaysondisplay_android/releases/latest
+name: Release APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # Optional: a base64-encoded keystore (password "android"). With it, every build has the
+      # same signature, so each new APK installs as an update over the previous one.
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build the APK
+        run: ./gradlew assembleRelease
+
+      - name: Sign it with your key
+        if: env.SIGNING_KEY != ''
+        run: |
+          echo "$SIGNING_KEY" | base64 -d > signing.keystore
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" sign --ks signing.keystore --ks-pass pass:android \
+            app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          NAME="$VERSION-build$GITHUB_RUN_NUMBER"
+          cp app/build/outputs/apk/release/app-release.apk "AlwaysOnDisplay-$NAME.apk"
+          gh release create "v$NAME" "AlwaysOnDisplay-$NAME.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Always On Display $VERSION (build $GITHUB_RUN_NUMBER)" \
+            --notes "$(git log -1 --format=%s)"
