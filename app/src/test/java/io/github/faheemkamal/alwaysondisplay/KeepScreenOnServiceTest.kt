@@ -100,6 +100,22 @@ class KeepScreenOnServiceTest {
     }
 
     @Test
+    fun switchedOnFromLockScreen_keepsScreenOnOnlyOnceUnlocked() {
+        // E.g. with the Quick Settings tile, which works on the lock screen.
+        val keyguard = shadowOf(context.getSystemService(KeyguardManager::class.java))
+        keyguard.setKeyguardLocked(true)
+
+        controller.create().startCommand(0, 1)
+        val wakeLock = ShadowPowerManager.getLatestWakeLock()
+        assertTrue(KeepScreenOnService.isRunning.value)
+        assertFalse(wakeLock.isHeld)
+
+        keyguard.setKeyguardLocked(false)
+        broadcast(Intent.ACTION_USER_PRESENT)
+        assertTrue(wakeLock.isHeld)
+    }
+
+    @Test
     fun afterStopping_screenChangesAreIgnored() {
         controller.create().startCommand(0, 1)
         val wakeLock = ShadowPowerManager.getLatestWakeLock()

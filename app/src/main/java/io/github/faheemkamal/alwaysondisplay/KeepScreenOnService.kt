@@ -41,8 +41,8 @@ class KeepScreenOnService : Service() {
                 // The user turned the screen off. Let go, so that if the phone is woken by
                 // accident (in a pocket, say) the lock screen times out as it normally would.
                 Intent.ACTION_SCREEN_OFF -> releaseWakeLock()
-                // The screen came back on and no lock screen is in the way.
-                Intent.ACTION_SCREEN_ON -> if (!keyguardManager.isKeyguardLocked) acquireWakeLock()
+                // The screen came back on: keep it on, unless the lock screen is showing.
+                Intent.ACTION_SCREEN_ON -> acquireWakeLockIfUnlocked()
                 // The user unlocked the phone: keep the screen on again.
                 Intent.ACTION_USER_PRESENT -> acquireWakeLock()
             }
@@ -84,7 +84,9 @@ class KeepScreenOnService : Service() {
             )
             receiverRegistered = true
         }
-        acquireWakeLock()
+        // If this was switched on from the lock screen (with the Quick Settings tile), the lock
+        // screen still times out as usual; the screen is kept on once the phone is unlocked.
+        acquireWakeLockIfUnlocked()
         runningState.value = true
         // If Android ever kills the app, don't restart in the background: the button shows "off".
         return START_NOT_STICKY
@@ -103,6 +105,10 @@ class KeepScreenOnService : Service() {
     @SuppressLint("WakelockTimeout") // Held on purpose until the user switches the feature off.
     private fun acquireWakeLock() {
         if (!wakeLock.isHeld) wakeLock.acquire()
+    }
+
+    private fun acquireWakeLockIfUnlocked() {
+        if (!keyguardManager.isKeyguardLocked) acquireWakeLock()
     }
 
     private fun releaseWakeLock() {

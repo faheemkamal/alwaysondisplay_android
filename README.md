@@ -10,6 +10,15 @@ A small Android app that keeps your screen on. Tap the big button and the displa
 
 The power button still turns the screen off. While the screen is off or showing the lock screen, the app lets it time out as usual, so a phone woken up in your pocket doesn't stay lit. As soon as you unlock, the screen is kept on again.
 
+## Quick Settings tile
+
+You can also switch it on and off with the **Keep screen on** tile in Quick Settings, the panel you get by swiping down from the top of the screen.
+
+- **Android 13 and newer:** tap **Add to Quick Settings** in the app and confirm.
+- **Older versions:** swipe down twice, tap the pencil (edit) button and drag the **Keep screen on** tile into place.
+
+Long-press the tile to open the app. If you switch it on from the lock screen, the lock screen still times out as usual, and the screen stays on once you unlock.
+
 ## Installing
 
 Build the APK (see below), copy `app/build/outputs/apk/release/app-release.apk` to your phone and open it. The first time, Android asks you to allow installing apps from that source.
@@ -32,7 +41,7 @@ Or open the folder in Android Studio and press Run.
 
 ## How it works
 
-Android's usual way to keep the screen on, `FLAG_KEEP_SCREEN_ON`, only works while the app is on screen. To keep the display on after you leave the app, the button starts a foreground service ([`KeepScreenOnService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnService.kt)) that holds a screen wake lock. Android requires a foreground service to show a notification, and that notification doubles as the off switch.
+Android's usual way to keep the screen on, `FLAG_KEEP_SCREEN_ON`, only works while the app is on screen. To keep the display on after you leave the app, the button starts a foreground service ([`KeepScreenOnService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnService.kt)) that holds a screen wake lock. Android requires a foreground service to show a notification, and that notification doubles as the off switch. The Quick Settings tile ([`KeepScreenOnTileService`](app/src/main/java/io/github/faheemkamal/alwaysondisplay/KeepScreenOnTileService.kt)) starts and stops the same service.
 
 | Permission | Why |
 | --- | --- |

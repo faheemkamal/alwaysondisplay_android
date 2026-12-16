@@ -3,6 +3,7 @@ package io.github.faheemkamal.alwaysondisplay
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.faheemkamal.alwaysondisplay.ui.TOGGLE_TEST_TAG
@@ -82,5 +84,22 @@ class MainActivityTest {
         service?.destroy()
         composeRule.onNodeWithText(app.getString(R.string.status_off)).assertIsDisplayed()
         composeRule.onNodeWithTag(TOGGLE_TEST_TAG).assertIsOff()
+    }
+
+    @Test
+    fun offersToAddQuickSettingsTile() {
+        composeRule.onNodeWithText(app.getString(R.string.add_tile))
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHasClickAction()
+    }
+
+    @Test
+    @Config(sdk = [32]) // Android 12L can't prompt to add a tile, so the app explains how instead.
+    fun beforeAndroid13_explainsHowToAddTile() {
+        composeRule.onNodeWithText(app.getString(R.string.add_tile_tip))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(app.getString(R.string.add_tile)).assertDoesNotExist()
     }
 }

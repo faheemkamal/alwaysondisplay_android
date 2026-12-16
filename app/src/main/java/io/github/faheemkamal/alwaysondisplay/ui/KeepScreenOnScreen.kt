@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,10 +54,15 @@ import io.github.faheemkamal.alwaysondisplay.R
 /** Test tag of the big on/off button. */
 const val TOGGLE_TEST_TAG = "keep_screen_on_toggle"
 
+/**
+ * @param onAddTile shows Android's prompt to add the Quick Settings tile, or null where Android
+ *     can't do that (before Android 13); a tip is shown instead.
+ */
 @Composable
 fun KeepScreenOnScreen(
     isOn: Boolean,
     onToggle: () -> Unit,
+    onAddTile: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -99,6 +105,16 @@ fun KeepScreenOnScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
+                Spacer(Modifier.height(32.dp))
+                if (onAddTile != null) {
+                    TextButton(onClick = onAddTile) { Text(stringResource(R.string.add_tile)) }
+                } else {
+                    Text(
+                        text = stringResource(R.string.add_tile_tip),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
@@ -160,11 +176,11 @@ private fun PulsingGlow(color: Color, size: Dp) {
 @Preview(showBackground = true)
 @Composable
 private fun OffPreview() {
-    AlwaysOnDisplayTheme { KeepScreenOnScreen(isOn = false, onToggle = {}) }
+    AlwaysOnDisplayTheme { KeepScreenOnScreen(isOn = false, onToggle = {}, onAddTile = {}) }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun OnPreview() {
-    AlwaysOnDisplayTheme { KeepScreenOnScreen(isOn = true, onToggle = {}) }
+    AlwaysOnDisplayTheme { KeepScreenOnScreen(isOn = true, onToggle = {}, onAddTile = {}) }
 }

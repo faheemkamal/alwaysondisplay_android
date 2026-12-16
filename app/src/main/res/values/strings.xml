@@ -14,4 +14,11 @@
     <string name="notification_title">Screen is staying on</string>
     <string name="notification_text">It won\'t time out until you turn this off.</string>
     <string name="notification_turn_off">Turn off</string>
+
+    <string name="tile_label">Keep screen on</string>
+    <string name="tile_subtitle_on">On</string>
+    <string name="tile_subtitle_off">Off</string>
+    <string name="add_tile">Add to Quick Settings</string>
+    <string name="add_tile_tip">Tip: add the Keep screen on tile to Quick Settings to switch this on from the notification shade.</string>
+    <string name="tile_already_added">It\'s already in Quick Settings. Swipe down from the top of the screen to find it.</string>
 </resources>
