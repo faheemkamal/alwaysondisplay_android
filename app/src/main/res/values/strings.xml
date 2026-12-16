@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Always On Display</string>
+    <!-- Shorter name under the home screen icon, so it isn't cut off. -->
+    <string name="launcher_label">Always On</string>
+
+    <string name="toggle_label">Keep screen on</string>
+    <string name="status_on">Screen stays on</string>
+    <string name="status_off">Screen sleeps normally</string>
+    <string name="hint_on">You can leave the app now. Your screen won\'t time out until you tap the button again or tap Turn off in the notification.</string>
+    <string name="hint_off">Tap the button to keep your screen on, even after you leave the app.</string>
+
+    <string name="notification_channel_name">Screen kept on</string>
+    <string name="notification_channel_description">Shown while the app is keeping your screen on</string>
+    <string name="notification_title">Screen is staying on</string>
+    <string name="notification_text">It won\'t time out until you turn this off.</string>
+    <string name="notification_turn_off">Turn off</string>
+</resources>
